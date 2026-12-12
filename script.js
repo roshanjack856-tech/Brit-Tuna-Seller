@@ -177,6 +177,14 @@
               Orders
             </a>
 
+            <a
+              href="seller-payments.html"
+              class="${activeClass(
+                'seller-payments.html'
+              )}"
+            >
+              Payments
+            </a>
           </nav>
 
 
@@ -306,6 +314,15 @@
             )}"
           >
             Orders
+          </a>
+
+          <a
+            href="seller-payments.html"
+            class="${activeClass(
+              'seller-payments.html'
+            )}"
+          >
+            Payments
           </a>
 
           <a
