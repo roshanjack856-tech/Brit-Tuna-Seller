@@ -1,1208 +1,304 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
-
   <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Seller earnings, commission and payout status.">
+  <meta name="theme-color" content="#1f5a3a">
+  <title>Payments | GoldenGiza Seller</title>
 
-  <meta
-    name="viewport"
-    content="width=device-width, initial-scale=1.0"
-  >
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fraunces:wght@600;700&display=swap" rel="stylesheet">
 
-  <meta
-    name="description"
-    content="Brit.Tuna Seller Portal - Sign in and manage your marketplace products, COD settings, inventory and orders."
-  >
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="responsive.css">
 
-  <title>Seller Login | Brit.Tuna</title>
-
-  <!-- Google Fonts -->
-  <link
-    rel="preconnect"
-    href="https://fonts.googleapis.com"
-  >
-
-  <link
-    rel="preconnect"
-    href="https://fonts.gstatic.com"
-    crossorigin
-  >
-
-  <link
-    href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fraunces:wght@600;700&display=swap"
-    rel="stylesheet"
-  >
-
-  <!-- Seller Portal CSS -->
-  <link
-    rel="stylesheet"
-    href="style.css"
-  >
-
-  <link
-    rel="stylesheet"
-    href="responsive.css"
-  >
-
+  <style>
+    .pay-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    @media (max-width: 1024px) { .pay-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 560px)  { .pay-stats { grid-template-columns: minmax(0, 1fr); } }
+    .pay-stats .stat-value { font-size: 24px; }
+    .pay-stat-note { margin-top: 6px; font-size: 12px; color: var(--muted); }
+    .pay-num { text-align: right; white-space: nowrap; }
+    .pay-mono { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 12px; word-break: break-all; }
+    .pay-fail { display: block; margin-top: 4px; font-size: 12px; color: #a1261e; }
+    .pay-filter { display: flex; gap: 12px; align-items: end; flex-wrap: wrap; }
+    .pay-filter .form-field { min-width: 220px; }
+    #pay-table-card { margin-top: 20px; }
+    .badge-neutral { background: #eef0ee; color: #4a554e; }
+  </style>
 </head>
-
 
 <body>
 
-
-  <!-- ======================================================
-       HEADER
-  ======================================================= -->
-
   <div id="site-header"></div>
 
-
-  <!-- ======================================================
-       MAIN
-  ======================================================= -->
-
   <main class="seller-main">
-
     <div class="container">
 
-      <div class="auth-layout">
+      <div id="page-loading" class="card loading">Loading your payments...</div>
 
-        <section class="card auth-card">
+      <div id="page-message" class="notice" hidden role="status" aria-live="polite"></div>
 
+      <div id="page-content" class="dashboard-layout" hidden>
 
-          <!-- ==================================================
-               LOGO + TITLE
-          =================================================== -->
+        <aside class="seller-sidebar">
+          <div class="sidebar-title">Seller Center</div>
+          <nav class="sidebar-nav">
+            <a href="seller-dashboard.html">Dashboard</a>
+            <a href="products.html">My Products</a>
+            <a href="add-product.html">Add Product</a>
+            <a href="inventory.html">Inventory</a>
+            <a href="orders.html">Orders</a>
+            <a href="seller-payments.html" class="active">Payments</a>
+          </nav>
+        </aside>
 
-          <div class="text-center">
+        <section>
+          <div class="page-header">
+            <h1>Payments</h1>
+            <p>Your earnings, the marketplace commission, and the status of each payout.</p>
+          </div>
 
-            <div
-              class="seller-logo-mark"
-              style="
-                margin: 0 auto 18px;
-                width: 54px;
-                height: 54px;
-                font-size: 24px;
-              "
-            >
-              B
+          <div class="notice">
+            <strong>How payouts work:</strong>
+            Customer payments are collected by GoldenGiza. After the marketplace commission is deducted,
+            your share is sent to your bank account once your order is delivered.
+            <span id="pay-commission-line"></span>
+          </div>
+
+          <div id="pay-account-warning" class="notice notice-warning" hidden>
+            <strong>Bank account not linked yet.</strong>
+            Your payouts will stay on hold until GoldenGiza links your payout account. Please contact support.
+          </div>
+
+          <div class="stats-grid pay-stats">
+            <article class="stat-card">
+              <div class="stat-label">Total Earnings</div>
+              <div class="stat-value" id="s-total">₹0</div>
+              <div class="pay-stat-note">Your share after commission</div>
+            </article>
+            <article class="stat-card">
+              <div class="stat-label">Commission Deducted</div>
+              <div class="stat-value" id="s-commission">₹0</div>
+              <div class="pay-stat-note">Marketplace fee</div>
+            </article>
+            <article class="stat-card">
+              <div class="stat-label">Pending Settlement</div>
+              <div class="stat-value" id="s-pending">₹0</div>
+              <div class="pay-stat-note">Waiting for delivery / transfer</div>
+            </article>
+            <article class="stat-card">
+              <div class="stat-label">Available Balance</div>
+              <div class="stat-value" id="s-available">₹0</div>
+              <div class="pay-stat-note">Transferred, awaiting bank settlement</div>
+            </article>
+            <article class="stat-card">
+              <div class="stat-label">Completed Payouts</div>
+              <div class="stat-value" id="s-completed">₹0</div>
+              <div class="pay-stat-note">Settled to your bank</div>
+            </article>
+            <article class="stat-card">
+              <div class="stat-label">Failed Payouts</div>
+              <div class="stat-value" id="s-failed">₹0</div>
+              <div class="pay-stat-note">Being retried by GoldenGiza</div>
+            </article>
+          </div>
+
+          <div class="card">
+            <div class="pay-filter">
+              <div class="form-field">
+                <label for="pay-filter">Payout Status</label>
+                <select id="pay-filter">
+                  <option value="all">All</option>
+                  <option value="pending_account">Waiting for bank link</option>
+                  <option value="on_hold">On hold (until delivery)</option>
+                  <option value="pending">Ready to send</option>
+                  <option value="processing">Processing</option>
+                  <option value="processed">Transferred</option>
+                  <option value="settled">Settled</option>
+                  <option value="failed">Failed</option>
+                  <option value="reversed">Reversed (refund)</option>
+                  <option value="cancelled">Cancelled</option>
+                </select>
+              </div>
+              <button type="button" class="btn btn-outline" id="pay-refresh">Refresh</button>
             </div>
-
-            <h1>
-              Seller Sign In
-            </h1>
-
-            <p>
-              Sign in to manage your Brit.Tuna marketplace
-              products, inventory, Cash on Delivery settings
-              and orders.
-            </p>
-
           </div>
 
+          <div id="pay-empty" class="card empty-state" hidden>
+            <h2>No payments yet</h2>
+            <p>Online payments for your orders will appear here.</p>
+          </div>
 
-          <!-- ==================================================
-               STATUS MESSAGE
-          =================================================== -->
-
-          <div
-            id="login-message"
-            class="notice"
-            hidden
-            role="status"
-            aria-live="polite"
-          ></div>
-
-
-          <!-- ==================================================
-               LOGIN FORM
-          =================================================== -->
-
-          <form
-            id="seller-login-form"
-            novalidate
-          >
-
-            <div class="form-grid">
-
-
-              <!-- EMAIL -->
-
-              <div class="form-field full">
-
-                <label for="login-email">
-                  Email Address
-                </label>
-
-                <input
-                  type="email"
-                  id="login-email"
-                  name="email"
-                  autocomplete="email"
-                  placeholder="you@example.com"
-                  required
-                >
-
-                <div
-                  class="error"
-                  id="email-error"
-                ></div>
-
-              </div>
-
-
-              <!-- PASSWORD -->
-
-              <div class="form-field full">
-
-                <label for="login-password">
-                  Password
-                </label>
-
-                <input
-                  type="password"
-                  id="login-password"
-                  name="password"
-                  autocomplete="current-password"
-                  placeholder="Enter your password"
-                  required
-                >
-
-                <div
-                  class="error"
-                  id="password-error"
-                ></div>
-
-              </div>
-
-
-              <!-- LOGIN BUTTON -->
-
-              <div class="form-field full">
-
-                <button
-                  type="submit"
-                  class="btn btn-primary btn-block"
-                  id="login-button"
-                >
-                  Sign in
-                </button>
-
-              </div>
-
-
+          <div class="table-card" id="pay-table-card">
+            <div class="table-scroll">
+              <table class="seller-table">
+                <thead>
+                  <tr>
+                    <th>Date</th>
+                    <th>Order</th>
+                    <th class="pay-num">Sale</th>
+                    <th class="pay-num">Commission</th>
+                    <th class="pay-num">Your Earning</th>
+                    <th>Payout</th>
+                    <th>Reference</th>
+                  </tr>
+                </thead>
+                <tbody id="pay-rows"></tbody>
+              </table>
             </div>
-
-          </form>
-
-
-          <!-- ==================================================
-               DIVIDER
-          =================================================== -->
-
-          <div
-            style="
-              display: flex;
-              align-items: center;
-              gap: 12px;
-              margin: 22px 0;
-              color: #69746d;
-              font-size: 13px;
-            "
-          >
-
-            <span
-              style="
-                height: 1px;
-                background: #ddd9ce;
-                flex: 1;
-              "
-            ></span>
-
-            <span>
-              OR
-            </span>
-
-            <span
-              style="
-                height: 1px;
-                background: #ddd9ce;
-                flex: 1;
-              "
-            ></span>
-
           </div>
-
-
-          <!-- ==================================================
-               GOOGLE LOGIN
-          =================================================== -->
-
-          <button
-            type="button"
-            class="btn btn-outline btn-block"
-            id="google-login-button"
-          >
-            Continue with Google
-          </button>
-
-
-          <!-- ==================================================
-               SELLER APPLICATION
-          =================================================== -->
-
-          <div
-            class="text-center"
-            style="margin-top: 24px;"
-          >
-
-            <p class="muted">
-              Want to sell on Brit.Tuna?
-            </p>
-
-            <a
-              href="seller-register.html"
-              class="btn btn-outline btn-block"
-            >
-              Apply to Become a Seller
-            </a>
-
-          </div>
-
-
-          <!-- ==================================================
-               SELLER INFORMATION
-          =================================================== -->
-
-          <div
-            class="notice notice-warning"
-            style="margin-top: 22px;"
-          >
-
-            <strong>
-              Seller Portal
-            </strong>
-
-            <br><br>
-
-            You can use the same Google account or email
-            that you use for Brit.Tuna.
-
-            <br><br>
-
-            After seller approval, you can manage your
-            products, stock, Cash on Delivery availability
-            and customer orders.
-
-          </div>
-
 
         </section>
-
       </div>
-
     </div>
-
   </main>
-
-
-  <!-- ======================================================
-       FOOTER
-  ======================================================= -->
 
   <div id="site-footer"></div>
 
-
-  <!-- ======================================================
-       JAVASCRIPT
-       LOAD ORDER IS IMPORTANT
-  ======================================================= -->
-
-
-  <!-- Supabase JavaScript Library -->
-
-  <script
-    src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"
-  ></script>
-
-
-  <!-- Seller Configuration -->
-
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="config.js"></script>
-
-
-  <!-- Supabase Connection -->
-
   <script src="supabase.js"></script>
-
-
-  <!-- Common Seller Portal JavaScript -->
-
   <script src="script.js"></script>
 
-
-  <!-- ======================================================
-       LOGIN PAGE JAVASCRIPT
-  ======================================================= -->
-
   <script>
+  (function () {
+    'use strict';
 
-    (function () {
+    var loading = document.getElementById('page-loading');
+    var content = document.getElementById('page-content');
+    var msg = document.getElementById('page-message');
+    var rowsEl = document.getElementById('pay-rows');
+    var emptyEl = document.getElementById('pay-empty');
+    var tableCard = document.getElementById('pay-table-card');
+    var filterEl = document.getElementById('pay-filter');
+    var allRows = [];
 
-      'use strict';
+    function esc(v) {
+      if (window.BTSellerUtil && window.BTSellerUtil.escapeHtml) return window.BTSellerUtil.escapeHtml(v);
+      return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) {
+        return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+      });
+    }
 
+    /* amounts from the database are in paise */
+    function inr(paise) {
+      var n = Number(paise || 0) / 100;
+      return '₹' + n.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
 
-      /* ====================================================
-         ELEMENTS
-      ===================================================== */
+    function date(v) {
+      if (!v) return '—';
+      var d = new Date(v);
+      return isNaN(d) ? '—' : d.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+    }
 
-      var form =
-        document.getElementById(
-          'seller-login-form'
-        );
+    function showMsg(text, type) {
+      msg.textContent = text;
+      msg.className = 'notice' + (type ? ' notice-' + type : '');
+      msg.hidden = false;
+    }
 
+    var STATUS = {
+      pending_account: ['Waiting for bank link', 'pending'],
+      on_hold:         ['On hold until delivery', 'pending'],
+      pending:         ['Ready to send', 'processing'],
+      processing:      ['Processing', 'processing'],
+      processed:       ['Transferred', 'approved'],
+      settled:         ['Settled', 'delivered'],
+      failed:          ['Failed', 'rejected'],
+      reversed:        ['Reversed (refund)', 'cancelled'],
+      cancelled:       ['Cancelled', 'cancelled']
+    };
 
-      var emailInput =
-        document.getElementById(
-          'login-email'
-        );
+    function badge(status) {
+      var s = STATUS[status] || [String(status || '—'), 'neutral'];
+      return '<span class="badge badge-' + s[1] + '">' + esc(s[0]) + '</span>';
+    }
 
+    function setText(id, text) { document.getElementById(id).textContent = text; }
 
-      var passwordInput =
-        document.getElementById(
-          'login-password'
-        );
-
-
-      var emailError =
-        document.getElementById(
-          'email-error'
-        );
-
-
-      var passwordError =
-        document.getElementById(
-          'password-error'
-        );
-
-
-      var loginButton =
-        document.getElementById(
-          'login-button'
-        );
-
-
-      var googleButton =
-        document.getElementById(
-          'google-login-button'
-        );
-
-
-      var messageBox =
-        document.getElementById(
-          'login-message'
-        );
-
-
-      var isRedirecting =
-        false;
-
-
-      /* ====================================================
-         SHOW MESSAGE
-      ===================================================== */
-
-      function showMessage(
-        message,
-        type
-      ) {
-
-        messageBox.textContent =
-          message;
-
-
-        messageBox.className =
-          'notice';
-
-
-        if (type === 'error') {
-
-          messageBox.classList.add(
-            'notice-error'
-          );
-
-        }
-
-
-        if (type === 'success') {
-
-          messageBox.classList.add(
-            'notice-success'
-          );
-
-        }
-
-
-        if (type === 'warning') {
-
-          messageBox.classList.add(
-            'notice-warning'
-          );
-
-        }
-
-
-        messageBox.hidden =
-          false;
-
+    function renderSummary(s) {
+      s = s || {};
+      setText('s-total', inr(s.total_earnings));
+      setText('s-commission', inr(s.commission_deducted));
+      setText('s-pending', inr(s.pending_settlement));
+      setText('s-available', inr(s.available_balance));
+      setText('s-completed', inr(s.completed_payout));
+      setText('s-failed', inr(s.failed));
+      if (s.commission_percent != null) {
+        setText('pay-commission-line', 'Current commission: ' + Number(s.commission_percent) + '%.');
       }
-
-
-      /* ====================================================
-         CLEAR ERRORS
-      ===================================================== */
-
-      function clearErrors() {
-
-        emailError.textContent =
-          '';
-
-        passwordError.textContent =
-          '';
-
-        messageBox.hidden =
-          true;
-
-      }
-
-
-      /* ====================================================
-         VALIDATE FORM
-      ===================================================== */
-
-      function validateForm() {
-
-        clearErrors();
-
-
-        var valid =
-          true;
-
-
-        var email =
-          emailInput.value.trim();
-
-
-        var password =
-          passwordInput.value;
-
-
-        if (!email) {
-
-          emailError.textContent =
-            'Email address is required.';
-
-          valid =
-            false;
-
-        }
-
-        else if (
-          !email.includes('@')
-        ) {
-
-          emailError.textContent =
-            'Enter a valid email address.';
-
-          valid =
-            false;
-
-        }
-
-
-        if (!password) {
-
-          passwordError.textContent =
-            'Password is required.';
-
-          valid =
-            false;
-
-        }
-
-
-        return valid;
-
-      }
-
-
-      /* ====================================================
-         GET PROFILE
-      ===================================================== */
-
-      async function getProfile(
-        userId
-      ) {
-
-        var result =
-          await window.supabaseClient
-
-            .from('profiles')
-
-            .select(
-              'id, full_name, phone, role'
-            )
-
-            .eq(
-              'id',
-              userId
-            )
-
-            .maybeSingle();
-
-
-        if (result.error) {
-
-          console.error(
-            'Seller profile error:',
-            result.error
-          );
-
-
-          throw new Error(
-            'Unable to load your Brit.Tuna account profile.'
-          );
-
-        }
-
-
-        return result.data;
-
-      }
-
-
-      /* ====================================================
-         SAFE RETURN PAGE
-      ===================================================== */
-
-      function getSafeReturnPage() {
-
-        var returnPage =
-          null;
-
-
-        try {
-
-          returnPage =
-            sessionStorage.getItem(
-              'britTunaSellerReturnTo'
-            );
-
-
-          sessionStorage.removeItem(
-            'britTunaSellerReturnTo'
-          );
-
-        }
-
-        catch (error) {
-
-          console.warn(
-            'Seller return page could not be read.'
-          );
-
-        }
-
-
-        var allowedPages = [
-
-          'seller-dashboard.html',
-
-          'products.html',
-
-          'add-product.html',
-
-          'orders.html'
-
-        ];
-
-
-        if (
-          returnPage &&
-          allowedPages.includes(
-            returnPage
-          )
-        ) {
-
-          return returnPage;
-
-        }
-
-
-        return null;
-
-      }
-
-
-      /* ====================================================
-         REDIRECT BASED ON ROLE
-      ===================================================== */
-
-      async function redirectLoggedInUser(
-        user
-      ) {
-
-        if (
-          !user ||
-          isRedirecting
-        ) {
-
+      document.getElementById('pay-account-warning').hidden = (s.account_status === 'active');
+    }
+
+    function renderRows() {
+      var f = filterEl.value;
+      var list = allRows.filter(function (r) { return f === 'all' || r.payout_status === f; });
+      emptyEl.hidden = list.length > 0;
+      tableCard.hidden = list.length === 0;
+      rowsEl.innerHTML = list.map(function (r) {
+        var ref = r.razorpay_transfer_id || r.razorpay_payment_id || '';
+        return '<tr>' +
+          '<td>' + esc(date(r.created_at)) + '</td>' +
+          '<td>#' + esc(r.order_id) + '</td>' +
+          '<td class="pay-num">' + esc(inr(r.gross_paise)) + '</td>' +
+          '<td class="pay-num">' + esc(inr(r.commission_paise)) +
+            '<div class="pay-stat-note">' + esc(Number(r.commission_rate || 0)) + '%</div></td>' +
+          '<td class="pay-num"><strong>' + esc(inr(r.net_paise)) + '</strong></td>' +
+          '<td>' + badge(r.payout_status) +
+            (r.payout_status === 'failed' && r.failure_reason ? '<span class="pay-fail">' + esc(r.failure_reason) + '</span>' : '') +
+            (r.settled_at ? '<div class="pay-stat-note">Settled ' + esc(date(r.settled_at)) + '</div>' :
+             (r.processed_at ? '<div class="pay-stat-note">Sent ' + esc(date(r.processed_at)) + '</div>' : '')) +
+          '</td>' +
+          '<td class="pay-mono">' + esc(ref || '—') + '</td>' +
+          '</tr>';
+      }).join('');
+    }
+
+    async function load() {
+      var sb = window.supabaseClient;
+      var results = await Promise.all([
+        sb.rpc('seller_payment_summary'),
+        sb.rpc('seller_payment_rows', { p_limit: 500 })
+      ]);
+      if (results[0].error) throw results[0].error;
+      if (results[1].error) throw results[1].error;
+      var s = results[0].data;
+      if (Array.isArray(s)) s = s[0];
+      renderSummary(s);
+      allRows = results[1].data || [];
+      renderRows();
+    }
+
+    async function init() {
+      try {
+        if (!window.BTSeller || !window.supabaseClient) {
+          loading.textContent = 'Seller portal could not start. Please refresh the page.';
           return;
-
         }
-
-
-        isRedirecting =
-          true;
-
-
-        try {
-
-          showMessage(
-            'Signed in. Checking seller access...',
-            'success'
-          );
-
-
-          var profile =
-            await getProfile(
-              user.id
-            );
-
-
-          if (!profile) {
-
-            isRedirecting =
-              false;
-
-
-            showMessage(
-              'Your account profile could not be found.',
-              'error'
-            );
-
-
-            return;
-
-          }
-
-
-          /* ================================================
-             APPROVED SELLER
-          ================================================= */
-
-          if (
-            profile.role ===
-            'seller'
-          ) {
-
-            var returnPage =
-              getSafeReturnPage();
-
-
-            if (returnPage) {
-
-              window.location.replace(
-                returnPage
-              );
-
-
-              return;
-
-            }
-
-
-            window.location.replace(
-              'seller-dashboard.html'
-            );
-
-
-            return;
-
-          }
-
-
-          /* ================================================
-             ADMIN
-          ================================================= */
-
-          if (
-            profile.role ===
-            'admin'
-          ) {
-
-            isRedirecting =
-              false;
-
-
-            showMessage(
-              'This is an administrator account. Please use the Brit.Tuna Admin Portal.',
-              'warning'
-            );
-
-
-            return;
-
-          }
-
-
-          /* ================================================
-             CUSTOMER / NEW SELLER
-          ================================================= */
-
-          window.location.replace(
-            'seller-register.html'
-          );
-
-        }
-
-        catch (error) {
-
-          console.error(
-            'Seller redirect error:',
-            error
-          );
-
-
-          isRedirecting =
-            false;
-
-
-          showMessage(
-            error.message ||
-            'Unable to check seller access.',
-            'error'
-          );
-
-        }
-
+        var auth = await window.BTSeller.requireSeller();
+        if (!auth) return;
+        await load();
+        loading.hidden = true;
+        content.hidden = false;
+      } catch (e) {
+        console.error('Payments load failed:', e);
+        loading.hidden = true;
+        content.hidden = false;
+        showMsg('Payments could not be loaded. Please run the payment SQL files and try again.', 'error');
       }
-
-
-      /* ====================================================
-         EMAIL LOGIN
-      ===================================================== */
-
-      async function loginWithEmail(
-        event
-      ) {
-
-        event.preventDefault();
-
-
-        if (
-          !window.supabaseClient
-        ) {
-
-          showMessage(
-            'Supabase connection is not available.',
-            'error'
-          );
-
-
-          return;
-
-        }
-
-
-        if (!validateForm()) {
-
-          return;
-
-        }
-
-
-        loginButton.disabled =
-          true;
-
-
-        loginButton.textContent =
-          'Signing in...';
-
-
-        try {
-
-          var result =
-            await window.supabaseClient
-
-              .auth
-
-              .signInWithPassword({
-
-                email:
-                  emailInput.value.trim(),
-
-                password:
-                  passwordInput.value
-
-              });
-
-
-          if (result.error) {
-
-            showMessage(
-              result.error.message ||
-              'Sign in failed.',
-              'error'
-            );
-
-
-            return;
-
-          }
-
-
-          if (
-            !result.data ||
-            !result.data.user
-          ) {
-
-            showMessage(
-              'Sign in failed. User information was not returned.',
-              'error'
-            );
-
-
-            return;
-
-          }
-
-
-          await redirectLoggedInUser(
-            result.data.user
-          );
-
-        }
-
-        catch (error) {
-
-          console.error(
-            'Seller login error:',
-            error
-          );
-
-
-          showMessage(
-            error.message ||
-            'Unable to sign in. Please try again.',
-            'error'
-          );
-
-        }
-
-        finally {
-
-          loginButton.disabled =
-            false;
-
-
-          loginButton.textContent =
-            'Sign in';
-
-        }
-
-      }
-
-
-      /* ====================================================
-         GOOGLE LOGIN
-      ===================================================== */
-
-      async function loginWithGoogle() {
-
-        if (
-          !window.supabaseClient
-        ) {
-
-          showMessage(
-            'Supabase connection is not available.',
-            'error'
-          );
-
-
-          return;
-
-        }
-
-
-        clearErrors();
-
-
-        googleButton.disabled =
-          true;
-
-
-        googleButton.textContent =
-          'Opening Google...';
-
-
-        try {
-
-          /*
-             Google OAuth returns to the root
-             of the Seller Portal.
-
-             Production:
-             https://brit-tuna-seller.vercel.app/
-          */
-
-          var sellerPortalUrl =
-            window.location.origin + '/';
-
-
-          console.log(
-            'Seller Google OAuth redirect:',
-            sellerPortalUrl
-          );
-
-
-          var result =
-            await window.supabaseClient
-
-              .auth
-
-              .signInWithOAuth({
-
-                provider:
-                  'google',
-
-                options: {
-
-                  redirectTo:
-                    sellerPortalUrl,
-
-                  queryParams: {
-
-                    access_type:
-                      'offline',
-
-                    prompt:
-                      'select_account'
-
-                  }
-
-                }
-
-              });
-
-
-          if (
-            result.error
-          ) {
-
-            throw result.error;
-
-          }
-
-        }
-
-        catch (error) {
-
-          console.error(
-            'Google seller login error:',
-            error
-          );
-
-
-          showMessage(
-            error.message ||
-            'Unable to start Google sign in.',
-            'error'
-          );
-
-
-          googleButton.disabled =
-            false;
-
-
-          googleButton.textContent =
-            'Continue with Google';
-
-        }
-
-      }
-
-
-      /* ====================================================
-         CHECK EXISTING SESSION
-      ===================================================== */
-
-      async function checkExistingSession() {
-
-        if (
-          !window.supabaseClient
-        ) {
-
-          showMessage(
-            'Supabase connection is not available. Check config.js and supabase.js.',
-            'error'
-          );
-
-
-          return;
-
-        }
-
-
-        try {
-
-          var result =
-            await window.supabaseClient
-
-              .auth
-
-              .getSession();
-
-
-          if (
-            result.error
-          ) {
-
-            console.error(
-              'Session error:',
-              result.error
-            );
-
-
-            showMessage(
-              result.error.message ||
-              'Unable to check login session.',
-              'error'
-            );
-
-
-            return;
-
-          }
-
-
-          var session =
-            result.data
-              ? result.data.session
-              : null;
-
-
-          if (
-            session &&
-            session.user
-          ) {
-
-            await redirectLoggedInUser(
-              session.user
-            );
-
-          }
-
-        }
-
-        catch (error) {
-
-          console.error(
-            'Session check failed:',
-            error
-          );
-
-
-          showMessage(
-            'Unable to check your login session.',
-            'error'
-          );
-
-        }
-
-      }
-
-
-      /* ====================================================
-         AUTH STATE LISTENER
-      ===================================================== */
-
-      function setupAuthListener() {
-
-        if (
-          !window.supabaseClient
-        ) {
-
-          return;
-
-        }
-
-
-        window.supabaseClient
-          .auth
-          .onAuthStateChange(
-            function (
-              event,
-              session
-            ) {
-
-              if (
-                event ===
-                  'SIGNED_IN' &&
-                session &&
-                session.user
-              ) {
-
-                setTimeout(
-                  function () {
-
-                    redirectLoggedInUser(
-                      session.user
-                    );
-
-                  },
-                  0
-                );
-
-              }
-
-            }
-          );
-
-      }
-
-
-      /* ====================================================
-         EVENTS
-      ===================================================== */
-
-      form.addEventListener(
-        'submit',
-        loginWithEmail
-      );
-
-
-      googleButton.addEventListener(
-        'click',
-        loginWithGoogle
-      );
-
-
-      /* ====================================================
-         START
-      ===================================================== */
-
-      setupAuthListener();
-
-      checkExistingSession();
-
-
-    })();
-
+    }
+
+    filterEl.addEventListener('change', renderRows);
+    document.getElementById('pay-refresh').addEventListener('click', async function () {
+      try { await load(); msg.hidden = true; } catch (e) { showMsg('Refresh failed. Please try again.', 'error'); }
+    });
+
+    init();
+  })();
   </script>
-
-
 </body>
-
 </html>
