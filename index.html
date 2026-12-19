@@ -181,6 +181,8 @@
 
               <div class="form-field full">
 
+                <div id="captcha-box" style="margin:0 0 14px"></div>
+
                 <button
                   type="submit"
                   class="btn btn-primary btn-block"
@@ -330,6 +332,7 @@
   <!-- Seller Configuration -->
 
   <script src="config.js"></script>
+  <script src="captcha.js"></script>
 
 
   <!-- Supabase Connection -->
@@ -340,6 +343,7 @@
   <!-- Common Seller Portal JavaScript -->
 
   <script src="script.js"></script>
+  <script>window.ggCaptcha = window.BTCaptcha ? BTCaptcha.mount(document.getElementById("captcha-box")) : null;</script>
 
 
   <!-- ======================================================
@@ -827,6 +831,23 @@
         }
 
 
+        var captchaToken = '';
+
+        if (window.ggCaptcha && window.ggCaptcha.enabled) {
+
+          captchaToken = await window.ggCaptcha.token();
+
+          if (!captchaToken) {
+
+            showMessage('Please complete the security check.', 'error');
+
+            return;
+
+          }
+
+        }
+
+
         loginButton.disabled =
           true;
 
@@ -848,9 +869,13 @@
                   emailInput.value.trim(),
 
                 password:
-                  passwordInput.value
+                  passwordInput.value,
+
+                options: { captchaToken: captchaToken || undefined }
 
               });
+
+          if (window.ggCaptcha) window.ggCaptcha.reset();
 
 
           if (result.error) {
