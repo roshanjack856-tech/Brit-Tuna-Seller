@@ -116,16 +116,14 @@
           <a
             href="index.html"
             class="seller-logo"
-            aria-label="Brit.Tuna Seller Portal"
+            aria-label="RexBazaar Seller Portal"
           >
 
-            <span class="seller-logo-mark">
-              B
-            </span>
+            <span class="seller-logo-mark"><svg viewBox="0 0 64 64" width="44" height="44" aria-hidden="true" focusable="false"><defs><linearGradient id="ggG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fbe9a0"/><stop offset=".5" stop-color="#e2b93b"/><stop offset="1" stop-color="#9c7a1a"/></linearGradient></defs><circle cx="32" cy="32" r="30" fill="none" stroke="url(#ggG)" stroke-width="2"/><circle cx="32" cy="14" r="4.6" fill="url(#ggG)"/><polygon points="32,22 11,50 53,50" fill="url(#ggG)"/><g stroke="#111" stroke-width="1.5" stroke-linecap="round"><line x1="26.3" y1="30" x2="37.7" y2="30"/><line x1="20.6" y1="38" x2="43.4" y2="38"/><line x1="14.9" y1="46" x2="49.1" y2="46"/><line x1="32" y1="30" x2="32" y2="38"/><line x1="26" y1="38" x2="26" y2="46"/><line x1="38" y1="38" x2="38" y2="46"/></g></svg></span>
 
             <span class="seller-logo-text">
 
-              Brit.Tuna
+              RexBazaar
 
               <small>
                 Seller Portal
@@ -249,13 +247,11 @@
 
           <div class="seller-logo">
 
-            <span class="seller-logo-mark">
-              B
-            </span>
+            <span class="seller-logo-mark"><svg viewBox="0 0 64 64" width="44" height="44" aria-hidden="true" focusable="false"><defs><linearGradient id="ggG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fbe9a0"/><stop offset=".5" stop-color="#e2b93b"/><stop offset="1" stop-color="#9c7a1a"/></linearGradient></defs><circle cx="32" cy="32" r="30" fill="none" stroke="url(#ggG)" stroke-width="2"/><circle cx="32" cy="14" r="4.6" fill="url(#ggG)"/><polygon points="32,22 11,50 53,50" fill="url(#ggG)"/><g stroke="#111" stroke-width="1.5" stroke-linecap="round"><line x1="26.3" y1="30" x2="37.7" y2="30"/><line x1="20.6" y1="38" x2="43.4" y2="38"/><line x1="14.9" y1="46" x2="49.1" y2="46"/><line x1="32" y1="30" x2="32" y2="38"/><line x1="26" y1="38" x2="26" y2="46"/><line x1="38" y1="38" x2="38" y2="46"/></g></svg></span>
 
             <span class="seller-logo-text">
 
-              Brit.Tuna
+              RexBazaar
 
               <small>
                 Seller Portal
@@ -398,7 +394,7 @@
         <div class="container seller-footer-inner">
 
           <div>
-            © ${year} Brit.Tuna Seller Portal
+            © ${year} RexBazaar Seller Portal
           </div>
 
           <div>
@@ -723,7 +719,7 @@
       if (result.error) {
 
         console.error(
-          'Brit.Tuna Seller: Profile load error:',
+          'RexBazaar Seller: Profile load error:',
           result.error
         );
 
@@ -738,7 +734,7 @@
     catch (error) {
 
       console.error(
-        'Brit.Tuna Seller: Unexpected profile error:',
+        'RexBazaar Seller: Unexpected profile error:',
         error
       );
 
@@ -756,7 +752,7 @@
     if (!window.supabaseClient) {
 
       console.error(
-        'Brit.Tuna Seller: Supabase client is not available.'
+        'RexBazaar Seller: Supabase client is not available.'
       );
 
       return {
@@ -777,7 +773,7 @@
       if (result.error) {
 
         console.error(
-          'Brit.Tuna Seller: Session error:',
+          'RexBazaar Seller: Session error:',
           result.error
         );
 
@@ -840,7 +836,7 @@
     catch (error) {
 
       console.error(
-        'Brit.Tuna Seller: Unexpected session error:',
+        'RexBazaar Seller: Unexpected session error:',
         error
       );
 
@@ -888,7 +884,7 @@
       catch (error) {
 
         console.warn(
-          'Brit.Tuna Seller: Could not save return page.'
+          'RexBazaar Seller: Could not save return page.'
         );
       }
 
@@ -995,7 +991,7 @@
       if (result.error) {
 
         console.error(
-          'Brit.Tuna Seller: Sign out error:',
+          'RexBazaar Seller: Sign out error:',
           result.error
         );
 
@@ -1037,7 +1033,7 @@
     catch (error) {
 
       console.error(
-        'Brit.Tuna Seller: Unexpected sign out error:',
+        'RexBazaar Seller: Unexpected sign out error:',
         error
       );
 
@@ -1162,7 +1158,7 @@
 
 
     console.log(
-      'Brit.Tuna Seller: Common UI ready.'
+      'RexBazaar Seller: Common UI ready.'
     );
   }
 
