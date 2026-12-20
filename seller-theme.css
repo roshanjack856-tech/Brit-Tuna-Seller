@@ -1,0 +1,89 @@
+/* ==========================================================
+   RexBazaar Seller Portal - theme
+   Load AFTER style.css and responsive.css.
+   Same black + gold look as the RexBazaar customer website.
+   Delete this file (and its <link>) to go back to green.
+   ========================================================== */
+
+:root {
+  --green: #111111;
+  --green-dark: #000000;
+  --green-light: #fff3c4;
+
+  --gold: #e2b93b;
+  --gold-2: #ffc700;
+  --gold-d: #b8921f;
+
+  --cream: #f5f5f5;
+  --border: #e5e5e5;
+  --text: #1d1d1b;
+  --muted: #6b665a;
+
+  --shadow: 0 10px 30px rgba(0, 0, 0, 0.10);
+  --radius: 16px;
+}
+
+body { background: var(--cream); color: var(--text); }
+h1, h2, h3 { color: #111; }
+
+/* ---------- header ---------- */
+.seller-header {
+  background: #111;
+  border-bottom: 3px solid var(--gold-2);
+  backdrop-filter: none;
+}
+.seller-logo { color: #fff; }
+.seller-logo-mark {
+  background: transparent;
+  width: 44px; height: 44px; border-radius: 0;
+}
+.seller-logo-mark svg { width: 44px; height: 44px; display: block; }
+.seller-logo-text {
+  color: var(--gold);
+  font-family: "Fraunces", Georgia, serif;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  font-size: 18px;
+}
+.seller-logo-text small { color: #cfcfcf; letter-spacing: .14em; }
+.seller-nav a { color: #e8e8e8; }
+.seller-nav a:hover { background: rgba(255, 199, 0, .14); color: var(--gold-2); }
+.seller-nav a.active { background: var(--gold-2); color: #111; }
+.seller-header .btn-outline { color: var(--gold-2); border-color: var(--gold-2); background: transparent; }
+.seller-header .btn-outline:hover { background: var(--gold-2); color: #111; }
+.mobile-menu-button { color: var(--gold-2); border-color: var(--gold-2); }
+
+/* ---------- buttons ---------- */
+.btn-primary { background: #111; color: var(--gold-2); border: 2px solid #111; }
+.btn-primary:hover { background: var(--gold-2); color: #111; border-color: var(--gold-2); }
+.btn-outline { color: #111; border-color: #111; background: #fff; }
+.btn-outline:hover { background: #111; color: var(--gold-2); }
+
+/* ---------- sidebar ---------- */
+.seller-sidebar { border-top: 3px solid var(--gold-2); }
+.sidebar-title { color: #111; }
+.sidebar-nav a { color: #3d3d3a; }
+.sidebar-nav a:hover { background: #f1f1f1; color: #111; }
+.sidebar-nav a.active { background: #111; color: var(--gold-2); }
+
+/* ---------- cards, tables, badges ---------- */
+.card, .stat-card { border-color: var(--border); }
+.stat-card { border-top: 3px solid var(--gold-2); }
+.seller-table th { background: #111; color: var(--gold-2); }
+.badge-processing, .badge-shipped { background: #fff3c4; color: #7a5a00; }
+
+/* ---------- login / forms ---------- */
+.auth-card { border-top: 4px solid var(--gold-2); }
+.auth-card h1 { color: #111; }
+.auth-card .seller-logo-mark,
+.auth-card > div:first-child[style] { background: #111 !important; color: var(--gold-2) !important; border-radius: 14px; }
+input:focus, select:focus, textarea:focus {
+  border-color: #111 !important;
+  box-shadow: 0 0 0 3px rgba(255, 199, 0, .35) !important;
+  outline: 0;
+}
+main a:not(.btn):not(.sidebar-nav a) { color: #7a5a00; }
+
+/* ---------- footer ---------- */
+.seller-footer { background: #111; color: #cfcfcf; border-top: 3px solid var(--gold-2); }
+.seller-footer a { color: var(--gold-2); }
