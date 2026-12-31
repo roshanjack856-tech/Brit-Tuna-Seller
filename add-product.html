@@ -625,6 +625,7 @@
   <script src="config.js"></script>
   <script src="supabase.js"></script>
   <script src="script.js"></script>
+  <script src="r2-upload.js"></script>
 
 
   <!-- ADD PRODUCT PAGE LOGIC -->
@@ -1709,7 +1710,7 @@
          UPLOAD PRODUCT IMAGES
       ===================================================== */
 
-      async function uploadProductImages(
+      async function uploadProductImagesSupabase(
         productId
       ) {
 
@@ -1940,6 +1941,86 @@
           throw error;
 
         }
+
+      }
+
+
+      /* ====================================================
+         UPLOAD PRODUCT IMAGES (Cloudflare R2 first,
+         Supabase Storage as automatic fallback)
+      ===================================================== */
+
+      async function uploadProductImages(
+        productId
+      ) {
+
+        if (
+          window.BTR2 &&
+          typeof window.BTR2.upload === 'function'
+        ) {
+
+          try {
+
+            var r2Rows = [];
+
+            for (
+              var i = 0;
+              i < selectedImages.length;
+              i++
+            ) {
+
+              var r2Url =
+                await window.BTR2.upload(
+                  selectedImages[i].file
+                );
+
+              r2Rows.push({
+                product_id: productId,
+                image_url: r2Url,
+                storage_path: 'r2:' + r2Url,
+                sort_order: i + 1,
+                is_primary: i === 0
+              });
+
+            }
+
+            var r2Insert =
+              await window.supabaseClient
+                .from('product_images')
+                .insert(r2Rows)
+                .select(
+                  'id, product_id, image_url, storage_path, sort_order, is_primary'
+                );
+
+            if (r2Insert.error) {
+              throw r2Insert.error;
+            }
+
+            return {
+              rows: r2Insert.data || [],
+              paths: [],
+              primaryUrl:
+                r2Rows[0]
+                  ? r2Rows[0].image_url
+                  : null
+            };
+
+          }
+
+          catch (r2Error) {
+
+            console.warn(
+              'R2 upload failed, using Supabase Storage instead:',
+              r2Error
+            );
+
+          }
+
+        }
+
+        return uploadProductImagesSupabase(
+          productId
+        );
 
       }
 
