@@ -150,6 +150,17 @@
 
     }
 
+
+    /* HIGHLIGHTS */
+    .hl-chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}
+    .hl-chip{background:#f0eee7;border-radius:999px;padding:5px 10px;font-size:12px}
+    .hl-chip b{font-weight:700}
+    .highlights-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:10px}
+    .highlights-grid label{display:block;font-size:13px;font-weight:700;margin-bottom:5px}
+    .highlights-grid input,.hl-custom-row input{width:100%;box-sizing:border-box}
+    .hl-custom-row{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;margin-top:10px}
+    .hl-remove{border:1px solid #d9d4ca;background:#fff;color:#9d2a1e;border-radius:8px;padding:0 12px;font-weight:700;cursor:pointer}
+    @media(max-width:600px){.highlights-grid{grid-template-columns:1fr}}
   </style>
 
 </head>
@@ -553,6 +564,30 @@
             <p class="muted" style="margin: 0;">
               Image upload/replacement continues to use the same Product Images system used by Add Product.
             </p>
+
+          </div>
+
+
+          <div class="form-field full">
+
+            <label>
+              Product Highlights (size and details)
+            </label>
+
+            <div class="highlights-grid">
+              <div><label for="ehl-size">Size(s) available</label><input type="text" id="ehl-size" maxlength="80" placeholder="S, M, L, XL"></div>
+              <div><label for="ehl-color">Primary Color</label><input type="text" id="ehl-color" maxlength="60"></div>
+              <div><label for="ehl-fabric">Fabric / Material</label><input type="text" id="ehl-fabric" maxlength="60"></div>
+              <div><label for="ehl-pattern">Pattern</label><input type="text" id="ehl-pattern" maxlength="60"></div>
+              <div><label for="ehl-brand">Brand</label><input type="text" id="ehl-brand" maxlength="60"></div>
+              <div><label for="ehl-origin">Made in</label><input type="text" id="ehl-origin" maxlength="60"></div>
+            </div>
+
+            <div id="ehl-custom-list"></div>
+
+            <button type="button" id="ehl-add-row" class="btn btn-outline" style="margin-top:12px;">
+              + Add another detail
+            </button>
 
           </div>
 
@@ -1343,6 +1378,7 @@
                 status,
                 is_active,
                 cod_enabled,
+                highlights,
                 created_at,
                 product_images (
                   id,
@@ -1821,6 +1857,9 @@
                     'No description.'
                   )}
                 </p>
+
+
+                ${highlightsHtml(product)}
 
 
                 <div
@@ -2371,6 +2410,162 @@
 
 
       /* ====================================================
+         PRODUCT HIGHLIGHTS
+      ===================================================== */
+
+      var HL_FIELDS = [
+        ['ehl-size', 'Size'],
+        ['ehl-color', 'Primary Color'],
+        ['ehl-fabric', 'Fabric'],
+        ['ehl-pattern', 'Pattern'],
+        ['ehl-brand', 'Brand'],
+        ['ehl-origin', 'Made in']
+      ];
+
+      function normaliseHighlights(value) {
+
+        if (typeof value === 'string') {
+          try { value = JSON.parse(value); } catch (e) { value = []; }
+        }
+
+        return Array.isArray(value)
+          ? value.filter(
+              function (h) {
+                return h && h.label && h.value;
+              }
+            )
+          : [];
+
+      }
+
+      function highlightsHtml(product) {
+
+        var list = normaliseHighlights(product.highlights);
+
+        if (list.length === 0) {
+          return '';
+        }
+
+        return '<div class="hl-chips">' +
+          list.map(
+            function (h) {
+              return '<span class="hl-chip"><b>' +
+                escapeHtml(h.label) + ':</b> ' +
+                escapeHtml(h.value) + '</span>';
+            }
+          ).join('') +
+          '</div>';
+
+      }
+
+      function addEditCustomRow(label, value) {
+
+        var list = document.getElementById('ehl-custom-list');
+
+        if (!list || list.children.length >= 6) {
+          return;
+        }
+
+        var row = document.createElement('div');
+        row.className = 'hl-custom-row';
+
+        row.innerHTML =
+          '<input type="text" class="hl-custom-label" maxlength="40" placeholder="Detail name">' +
+          '<input type="text" class="hl-custom-value" maxlength="80" placeholder="Value">' +
+          '<button type="button" class="hl-remove" aria-label="Remove detail">&times;</button>';
+
+        row.querySelector('.hl-custom-label').value = label || '';
+        row.querySelector('.hl-custom-value').value = value || '';
+
+        row.querySelector('.hl-remove').addEventListener(
+          'click',
+          function () {
+            row.remove();
+          }
+        );
+
+        list.appendChild(row);
+
+      }
+
+      function fillEditHighlights(product) {
+
+        HL_FIELDS.forEach(
+          function (pair) {
+            document.getElementById(pair[0]).value = '';
+          }
+        );
+
+        document.getElementById('ehl-custom-list').innerHTML = '';
+
+        normaliseHighlights(product.highlights).forEach(
+          function (h) {
+
+            var preset = HL_FIELDS.filter(
+              function (pair) {
+                return pair[1] === h.label;
+              }
+            )[0];
+
+            if (preset) {
+              document.getElementById(preset[0]).value = h.value;
+            }
+
+            else {
+              addEditCustomRow(h.label, h.value);
+            }
+
+          }
+        );
+
+      }
+
+      function collectEditHighlights() {
+
+        var out = [];
+
+        HL_FIELDS.forEach(
+          function (pair) {
+
+            var value = document.getElementById(pair[0]).value.trim();
+
+            if (value) {
+              out.push({ label: pair[1], value: value });
+            }
+
+          }
+        );
+
+        document
+          .querySelectorAll('#ehl-custom-list .hl-custom-row')
+          .forEach(
+            function (row) {
+
+              var label = row.querySelector('.hl-custom-label').value.trim();
+              var value = row.querySelector('.hl-custom-value').value.trim();
+
+              if (label && value) {
+                out.push({ label: label, value: value });
+              }
+
+            }
+          );
+
+        return out;
+
+      }
+
+      document
+        .getElementById('ehl-add-row')
+        .addEventListener(
+          'click',
+          function () {
+            addEditCustomRow('', '');
+          }
+        );
+
+
+      /* ====================================================
          OPEN PRODUCT EDIT
       ===================================================== */
 
@@ -2406,6 +2601,9 @@
         renderEditImageGallery(
           product
         );
+
+
+        fillEditHighlights(product);
 
 
         editCategory.value =
@@ -2547,10 +2745,38 @@
           }
 
 
+          var savedNote =
+            'Product updated successfully.';
+
+          var hlResult =
+            await window.supabaseClient
+              .rpc(
+                'update_my_product_highlights',
+                {
+                  target_product_id:
+                    productId,
+                  new_highlights:
+                    collectEditHighlights()
+                }
+              );
+
+          if (hlResult.error) {
+
+            console.warn(
+              'Highlights were not saved:',
+              hlResult.error
+            );
+
+            savedNote =
+              'Product updated, but highlights were not saved: ' +
+              (hlResult.error.message || 'unknown error');
+
+          }
+
           modalMessage(
             editMessage,
-            'Product updated successfully.',
-            'success'
+            savedNote,
+            hlResult.error ? 'error' : 'success'
           );
 
 
