@@ -594,6 +594,15 @@
 
           <div class="form-field full">
 
+            <label>Colour options</label>
+
+            <div id="ecolors-mount"></div>
+
+          </div>
+
+
+          <div class="form-field full">
+
             <label for="edit-description">
               Description *
             </label>
@@ -807,6 +816,10 @@
   <script src="supabase.js"></script>
 
   <script src="script.js"></script>
+
+  <script src="r2-upload.js"></script>
+
+  <script src="colors-editor.js"></script>
 
 
   <!-- ======================================================
@@ -1425,6 +1438,41 @@
 
         products =
           result.data || [];
+
+        /* Colours are loaded separately so the list still works before the colours column exists */
+
+        try {
+
+          var colorResult =
+            await window.supabaseClient
+              .from('products')
+              .select('id, colors')
+              .eq('seller_id', currentUser.id)
+              .eq('product_type', 'seller');
+
+          if (!colorResult.error && colorResult.data) {
+
+            var colorMap = {};
+
+            colorResult.data.forEach(
+              function (row) {
+                colorMap[row.id] = row.colors;
+              }
+            );
+
+            products.forEach(
+              function (p) {
+                p.colors = colorMap[p.id] || [];
+              }
+            );
+
+          }
+
+        }
+
+        catch (colorLoadError) {
+          console.warn('Colours not loaded:', colorLoadError);
+        }
 
       }
 
@@ -2413,6 +2461,8 @@
          PRODUCT HIGHLIGHTS
       ===================================================== */
 
+      var editColors = window.BTColors.mount(document.getElementById('ecolors-mount'), []);
+
       var HL_FIELDS = [
         ['ehl-size', 'Size'],
         ['ehl-color', 'Primary Color'],
@@ -2605,6 +2655,8 @@
 
         fillEditHighlights(product);
 
+        editColors.load(product.colors);
+
 
         editCategory.value =
           product.category_id
@@ -2773,10 +2825,44 @@
 
           }
 
+          var colorsFailed = false;
+
+          try {
+
+            var newColors = await editColors.collect();
+
+            var colResult =
+              await window.supabaseClient
+                .rpc(
+                  'update_my_product_colors',
+                  {
+                    target_product_id: productId,
+                    new_colors: newColors
+                  }
+                );
+
+            if (colResult.error) {
+              throw colResult.error;
+            }
+
+          }
+
+          catch (colError) {
+
+            console.warn('Colours were not saved:', colError);
+
+            colorsFailed = true;
+
+            savedNote +=
+              ' Colours were not saved: ' +
+              (colError.message || 'unknown error');
+
+          }
+
           modalMessage(
             editMessage,
             savedNote,
-            hlResult.error ? 'error' : 'success'
+            (hlResult.error || colorsFailed) ? 'error' : 'success'
           );
 
 
