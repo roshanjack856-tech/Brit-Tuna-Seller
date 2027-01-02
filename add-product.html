@@ -619,6 +619,17 @@
                 </div>
 
 
+                <!-- COLOUR OPTIONS -->
+
+                <div class="form-field full">
+
+                  <label>Colour options (optional)</label>
+
+                  <div id="colors-mount"></div>
+
+                </div>
+
+
                 <!-- DESCRIPTION -->
 
                 <div class="form-field full">
@@ -689,6 +700,7 @@
   <script src="supabase.js"></script>
   <script src="script.js"></script>
   <script src="r2-upload.js"></script>
+  <script src="colors-editor.js"></script>
 
 
   <!-- ADD PRODUCT PAGE LOGIC -->
@@ -1601,6 +1613,8 @@
       /* ====================================================
          PRODUCT HIGHLIGHTS
       ===================================================== */
+
+      var colorsEditor = window.BTColors.mount(document.getElementById('colors-mount'), []);
 
       var HL_FIELDS = [
         ['hl-size', 'Size'],
@@ -2604,9 +2618,52 @@
           );
 
 
+          /* STEP 5: COLOUR OPTIONS (optional) */
+
+          var colorWarning = '';
+
+          try {
+
+            if (colorsEditor.count() > 0) {
+
+              submitButton.textContent = 'Saving colours...';
+
+              var colorList = await colorsEditor.collect();
+
+              var colorResult =
+                await window.supabaseClient.rpc(
+                  'update_my_product_colors',
+                  {
+                    target_product_id: createdProduct.id,
+                    new_colors: colorList
+                  }
+                );
+
+              if (colorResult.error) {
+                throw colorResult.error;
+              }
+
+            }
+
+          }
+
+          catch (colorError) {
+
+            console.warn('Colours were not saved:', colorError);
+
+            colorWarning =
+              ' Colours were not saved (' +
+              (colorError.message || 'unknown error') +
+              '). You can add them from My Products > Edit.';
+
+          }
+
+
           /* SUCCESS */
 
           form.reset();
+
+          colorsEditor.reset();
 
           document.getElementById('hl-custom-list').innerHTML = '';
 
@@ -2614,7 +2671,7 @@
 
 
           showMessage(
-            'Product and images submitted successfully. It is now waiting for marketplace approval.',
+            'Product and images submitted successfully. It is now waiting for marketplace approval.' + colorWarning,
             'success'
           );
 
